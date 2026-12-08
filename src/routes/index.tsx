@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect } from "react";
 
 const HTML_VERSION = 59;
-const SCRIPT_VERSION = 69;
+const SCRIPT_VERSION = 70;
 const SCRIPTS = ["songs.js", "channels.js", "providers.js", "script.js", "extras.js", "mobile.js", "welcome.js"];
 
 // Module scope intentionally survives React's dev double-mount. A reload here

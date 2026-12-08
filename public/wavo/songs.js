@@ -635,3 +635,12 @@ const knownYtIds = new Set(songs.map((s) => s.yt));
     {"t":"ורוד מבריק (Offer Nissim Remix)","a":"אלה לי","d":339,"yt":"P_ah55EcegY"}
   ].forEach((s) => { if (!__backfillIds.has(s.yt)) { songs.push(s); __backfillIds.add(s.yt); } });
 }
+
+/* Auto-added uploads — deduped by YouTube ID. */
+{
+  const __autoIds = new Set(songs.map((s) => s.yt));
+  [
+  {"t":"זוכרת","a":"אברהם טל","d":282,"yt":"fe1lPZUafdI"},
+  {"t":"יחפים על הדשא","a":"אברהם טל","d":195,"yt":"mlFe9GUcyJE"}
+  ].forEach((s) => { if (!__autoIds.has(s.yt)) { songs.push(s); __autoIds.add(s.yt); } });
+}
