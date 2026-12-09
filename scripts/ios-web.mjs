@@ -9,7 +9,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const src = path.join(root, "public");
 const out = path.join(root, "www");
 
-const VERSION = 19;
+const VERSION = 27;
 const q = (f) => `${f}?v=${VERSION}`;
 
 function replace(text, from, to, label) {
@@ -40,28 +40,28 @@ html = replace(
   "viewport / apple meta",
 );
 
+const CSS = ["style.css", "extras.css", "polish.css", "fresh.css", "nova.css"].filter((f) =>
+  fs.existsSync(path.join(out, "wavo", f)),
+);
+const SCRIPTS = ["songs.js", "channels.js", "providers.js", "script.js", "extras.js", "mobile.js", "welcome.js"].filter(
+  (f) => fs.existsSync(path.join(out, "wavo", f)),
+);
+
 html = replace(
   html,
-  '<link rel="stylesheet" href="style.css?v=11">',
-  [
-    `<link rel="stylesheet" href="${q("wavo/style.css")}">`,
-    `<link rel="stylesheet" href="${q("wavo/extras.css")}">`,
-    `<link rel="stylesheet" href="${q("wavo/polish.css")}">`,
-    '<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800;900&display=swap" rel="stylesheet">',
-    `<link rel="stylesheet" href="${q("wavo/fresh.css")}">`,
-    `<link rel="stylesheet" href="${q("wavo/ios.css")}">`,
-  ].join("\n  "),
+  /[ \t]*<link rel="stylesheet" href="style\.css[^"]*">/,
+  CSS.map((f) => `<link rel="stylesheet" href="${q("wavo/" + f)}">`).join("\n  "),
   "stylesheet stack",
 );
 
 // The window buttons stay in the markup: script.js binds them unconditionally.
-// ios.css hides them.
+// ios.css hides them. The source script tags are dropped and the full ordered
+// list is appended, matching what src/routes/index.tsx loads on the web.
+html = html.replace(/[ \t]*<script src="[^"]*\.js[^"]*"><\/script>\r?\n?/g, "");
 html = replace(
   html,
-  /  <script src="songs\.js\?v=11"><\/script>[\s\S]*?<script src="script\.js\?v=11"><\/script>/,
-  ["ios.js", "songs.js", "channels.js", "providers.js", "script.js", "extras.js", "mobile.js"]
-    .map((f) => `  <script src="${q("wavo/" + f)}"></script>`)
-    .join("\n"),
+  "</body>",
+  SCRIPTS.map((f) => `  <script src="${q("wavo/" + f)}"></script>`).join("\n") + "\n</body>",
   "script order",
 );
 

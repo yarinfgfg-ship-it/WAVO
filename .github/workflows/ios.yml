@@ -1,12 +1,22 @@
-# Builds an unsigned WAVO IPA on GitHub's macOS runner (no Mac needed).
-# The IPA has no signature, so install it with Sideloadly or AltStore using a
-# free Apple ID — the app then runs for 7 days and can be re-signed again.
+# Builds an unsigned WAVO IPA on GitHub's macOS runner (no Mac needed) and
+# publishes it as a GitHub Release you can install from a browser or sideload
+# with Sideloadly / AltStore using a free Apple ID (7-day re-sign cycle).
 name: iOS build (unsigned IPA)
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios-ipa
+  cancel-in-progress: true
+
+env:
+  IOS_VERSION: "1.0"
 
 jobs:
   build:
@@ -46,6 +56,8 @@ jobs:
             -sdk iphoneos \
             -destination "generic/platform=iOS" \
             -archivePath build/WAVO.xcarchive \
+            MARKETING_VERSION="$IOS_VERSION" \
+            CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
@@ -55,12 +67,40 @@ jobs:
         run: |
           mkdir -p Payload
           cp -R ios/App/build/WAVO.xcarchive/Products/Applications/App.app Payload/
-          zip -qr WAVO-unsigned.ipa Payload
+          # Keep the bundle name readers expect from an IPA
+          if [ ! -d Payload/WAVO.app ]; then cp -R Payload/App.app Payload/WAVO.app; rm -rf Payload/App.app; fi
+          zip -qry WAVO-unsigned.ipa Payload
+          rm -rf Payload
           ls -lh WAVO-unsigned.ipa
+          shasum -a 256 WAVO-unsigned.ipa | tee WAVO-unsigned.ipa.sha256
 
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
         with:
           name: WAVO-iOS-unsigned
-          path: WAVO-unsigned.ipa
+          path: |
+            WAVO-unsigned.ipa
+            WAVO-unsigned.ipa.sha256
           retention-days: 90
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ios-v${{ env.IOS_VERSION }}-build${{ github.run_number }}
+          name: WAVO iOS ${{ env.IOS_VERSION }} (build ${{ github.run_number }})
+          body: |
+            Unsigned WAVO IPA, built from `${{ github.sha }}`.
+
+            **Install (no Mac needed):**
+            1. Download `WAVO-unsigned.ipa` below.
+            2. Install [Sideloadly](https://sideloadly.io) or [AltStore](https://altstore.io) on Windows/Mac.
+            3. Connect the iPhone, pick the IPA, sign in with a free Apple ID.
+            4. Trust the developer in Settings → General → VPN & Device Management.
+
+            A free Apple ID signature expires after 7 days — re-sideload to renew.
+            A paid Apple Developer account can instead sign and distribute via TestFlight.
+          files: |
+            WAVO-unsigned.ipa
+            WAVO-unsigned.ipa.sha256
+          fail_on_unmatched_files: true
+          make_latest: false
