@@ -15,6 +15,7 @@
     home: '<path d="M3 11.5 12 4l9 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M6 10.5V20h12v-9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
     liked: '<path d="M12 20.3 5.2 13.9C3.3 12.1 2.6 10.2 2.9 8.4 3.3 6 5.4 4.3 7.9 4.6c1.7.2 3.2 1.2 4.1 2.7.9-1.5 2.4-2.5 4.1-2.7 2.5-.3 4.6 1.4 5 3.8.3 1.8-.4 3.7-2.3 5.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
     library: '<path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    offline: '<path d="M12 4.5v9.5m0 0 3.6-3.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 18h15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
   };
   const nav = document.createElement("nav");
   nav.className = "tabbar";
@@ -22,6 +23,7 @@
   nav.innerHTML = `
     <a href="#/home" data-tab="home"><svg viewBox="0 0 24 24">${icon.home}</svg><span>בית</span></a>
     <a href="#/library" data-tab="library"><svg viewBox="0 0 24 24">${icon.library}</svg><span>הספרייה</span></a>
+    <a href="#/offline" data-tab="offline"><svg viewBox="0 0 24 24" fill="none">${icon.offline}</svg><span>לא מקוון</span></a>
     <a href="#/liked" data-tab="liked"><svg viewBox="0 0 24 24">${icon.liked}</svg><span>אהבתי</span></a>`;
   document.body.appendChild(nav);
 
@@ -57,7 +59,7 @@ document.addEventListener("click", (e) => {
 (function () {
   const banner = document.createElement("div");
   banner.id = "offlineBanner";
-  banner.textContent = "מצב לא מקוון — אפשר לעיין בקטלוג, נגינה דורשת אינטרנט";
+  banner.textContent = "מצב לא מקוון — הקטלוג והשירים ששמורים במכשיר עובדים כרגיל";
   banner.style.cssText = "display:none;position:fixed;top:0;left:0;right:0;z-index:9999;background:#8a2f20;color:#fff;text-align:center;padding:calc(6px + env(safe-area-inset-top)) 12px 6px;font-size:13px;font-weight:600;pointer-events:none;";
   document.body.appendChild(banner);
   const update = () => { banner.style.display = navigator.onLine ? "none" : "block"; };

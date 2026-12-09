@@ -27,7 +27,7 @@
         <form class="wl-form">
           <input class="wl-input" name="name" maxlength="24" autocomplete="given-name"
                  placeholder="השם שלך…" aria-label="השם שלך" required>
-          <button class="wl-go" type="submit">יאללה <span aria-hidden="true">✦</span></button>
+          <button class="wl-go" type="submit">יאללה</button>
         </form>
         <p class="wl-hint">השם נבחר פעם אחת — אפשר להתחיל מחדש בהגדרות</p>
       </div>`;
@@ -74,10 +74,10 @@
         <p class="wl-sub">בחר 3 אמנים או יותר ונמליץ לך לפי הטעם שלך. אפשר גם לדלג — זה נשמר רק במכשיר שלך.</p>
         <div class="wl-fav-count" aria-live="polite"></div>
         <div class="wl-artist-list" role="group" aria-label="אמנים מועדפים">
-          ${names.map((a) => `<button type="button" class="wl-artist" data-artist="${esc(a)}">${pics[a] ? `<img class="wl-artist-pic" loading="lazy" alt="" src="${esc(pics[a])}">` : `<span class="wl-artist-pic wl-artist-photo" aria-hidden="true">♪</span>`}<span class="wl-artist-name">${esc(a)}</span><span class="wl-check" aria-hidden="true">✓</span></button>`).join("")}
+          ${names.map((a) => `<button type="button" class="wl-artist" data-artist="${esc(a)}">${pics[a] ? `<img class="wl-artist-pic" loading="lazy" alt="" src="${esc(pics[a])}">` : `<span class="wl-artist-pic wl-artist-photo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l8 4.6v5.2"/><path d="M6.6 14.6c.9 1.5 2.3 2.4 3.9 2.4"/></svg></span>`}<span class="wl-artist-name">${esc(a)}</span><span class="wl-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 12.5 4 4 8-9"/></svg></span></button>`).join("")}
         </div>
         <div class="wl-actions">
-          <button type="button" class="wl-go wl-done">סיום <span aria-hidden="true">✦</span></button>
+          <button type="button" class="wl-go wl-done">סיום</button>
           <button type="button" class="wl-skip">דלג בינתיים</button>
         </div>
         <p class="wl-hint">אפשר לשנות את הבחירה בכל רגע בהגדרות</p>
@@ -95,7 +95,7 @@
         b.classList.toggle("on", on);
         b.setAttribute("aria-pressed", String(on));
       });
-      done.innerHTML = picked.size ? `סיום · ${picked.size} <span aria-hidden="true">✦</span>` : 'סיום <span aria-hidden="true">✦</span>';
+      done.innerHTML = picked.size ? `סיום · ${picked.size}` : 'סיום';
     }
     list.addEventListener("click", (e) => {
       const b = e.target.closest(".wl-artist");
@@ -134,7 +134,7 @@
         <div class="wl-shadow"></div>
       </div>
       <div class="wl-reveal">
-        <span class="wl-tag">✦ WAVO ✦</span>
+        <span class="wl-tag">WAVO</span>
         <h2 class="wl-welcome"><span class="wl-typed"></span><span class="wl-caret" aria-hidden="true"></span></h2>
         <p class="wl-subtitle">המוזיקה מתחילה עכשיו</p>
       </div>`;

@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect } from "react";
 
-const HTML_VERSION = 59;
-const SCRIPT_VERSION = 69;
+const HTML_VERSION = 63;
+const SCRIPT_VERSION = 88;
 const SCRIPTS = ["songs.js", "channels.js", "providers.js", "script.js", "extras.js", "mobile.js", "welcome.js"];
 
 // Module scope intentionally survives React's dev double-mount. A reload here
@@ -27,12 +27,13 @@ export const Route = createFileRoute("/")({
       },
       { rel: "stylesheet", href: "/wavo/style.css?v=21" },
       { rel: "stylesheet", href: "/wavo/extras.css?v=15" },
-      { rel: "stylesheet", href: "/wavo/polish.css?v=13" },
+      { rel: "stylesheet", href: "/wavo/polish.css?v=14" },
       {
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800;900&display=swap",
       },
       { rel: "stylesheet", href: "/wavo/fresh.css?v=32" },
+      { rel: "stylesheet", href: "/wavo/nova.css?v=21" },
     ],
   }),
   component: Wavo,

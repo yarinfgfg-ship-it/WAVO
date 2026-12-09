@@ -1,5 +1,7 @@
 /* WAVO extras: a personal library kept on this device, playlists, and synced lyrics. */
 (function () {
+  const SVG_PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg>';
+  const PLACEHOLDER_NOTE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l8 4.6v5.2"/><path d="M6.6 14.6c.9 1.5 2.3 2.4 3.9 2.4"/></svg>';
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   /* ================= הספרייה האישית ================= */
@@ -44,7 +46,7 @@
     const list = lib.filter((it) => !q || it.n.includes(q)).sort((x, y) => (y.kind === "playlist") - (x.kind === "playlist"));
     if (!lib.length) {
       box.innerHTML = `<div class="lib-empty"><p class="lib-empty-t">הספרייה שלך ריקה</p>
-        <p class="lib-empty-s">לחץ על <b>＋</b> ליד אמן או שיר כדי להוסיף אותו לכאן</p>
+        <p class="lib-empty-s">לחץ על <b>הוסף</b> ליד אמן או שיר כדי להוסיף אותו לכאן</p>
         <a class="lib-empty-btn" href="#/home">גלה מוזיקה</a></div>`;
       return;
     }
@@ -52,9 +54,9 @@
       const row = document.createElement("a");
       row.className = "prow" + (it.kind === "liked" ? " heart-p" : "") + (it.h === hash ? " on" : "");
       row.href = it.h || "#";
-      row.innerHTML = `${it.kind === "liked" ? `<span class="pheart">${HEART_SOLID}</span>` : it.art ? `<img loading="lazy" alt="" src="${esc(it.art)}">` : `<span class="pheart pl-ph">♪</span>`}
+      row.innerHTML = `${it.kind === "liked" ? `<span class="pheart">${HEART_SOLID}</span>` : it.art ? `<img loading="lazy" alt="" src="${esc(it.art)}">` : `<span class="pheart pl-ph">${PLACEHOLDER_NOTE}</span>`}
         <span><span class="prow-name">${esc(it.n)}</span><span class="prow-sub">${esc(it.s)}</span></span>
-        <button class="prow-x" aria-label="הסר מהספרייה" title="הסר">×</button>`;
+        <button class="prow-x" aria-label="הסר מהספרייה" title="הסר"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m7 7 10 10M17 7 7 17"/></svg></button>`;
       row.addEventListener("click", (e) => {
         if (e.target.closest(".prow-x")) { e.preventDefault(); return toggleLib(it); }
         if (it.kind === "song") { e.preventDefault(); openItem(it); } else closeMenu();
@@ -78,7 +80,7 @@
     }
     if (!lib.length) {
       viewEl.insertAdjacentHTML("beforeend", `<div class="lib-empty big"><p class="lib-empty-t">עדיין לא הוספת כלום</p>
-        <p class="lib-empty-s">הוסף אמנים ושירים בלחיצה על ＋ — הם יופיעו כאן ובצד</p>
+        <p class="lib-empty-s">אמנים ושירים שתוסיף יופיעו כאן ובצד</p>
         <a class="lib-empty-btn" href="#/home">לדף הבית</a></div>`);
       return;
     }
@@ -87,7 +89,7 @@
     lib.forEach((it) => {
       const c = document.createElement("button");
       c.className = "lib-card";
-      c.innerHTML = `${it.kind === "liked" ? `<span class="lib-heart">${HEART_SOLID}</span>` : it.art ? `<img alt="" loading="lazy" src="${esc(it.art)}">` : `<span class="lib-heart pl-ph">♪</span>`}
+      c.innerHTML = `${it.kind === "liked" ? `<span class="lib-heart">${HEART_SOLID}</span>` : it.art ? `<img alt="" loading="lazy" src="${esc(it.art)}">` : `<span class="lib-heart pl-ph">${PLACEHOLDER_NOTE}</span>`}
         <span class="lib-card-n">${esc(it.n)}</span><span class="lib-card-s">${esc(it.s)}</span>`;
       c.addEventListener("click", () => openItem(it));
       grid.appendChild(c);
@@ -101,7 +103,7 @@
     const paint = () => {
       const on = inLib(item.k);
       b.classList.toggle("on", on);
-      b.innerHTML = on ? "✓ <span>בספרייה</span>" : `＋ <span>${label || "הוסף לספרייה"}</span>`;
+      b.innerHTML = on ? "<span>בספרייה</span>" : `<span>${label || "הוסף לספרייה"}</span>`;
       b.setAttribute("aria-pressed", on);
     };
     b.dataset.k = item.k;
@@ -139,7 +141,7 @@
     }
   };
 
-  /* כפתור ＋ קטן גם בשורות שירים */
+  /* כפתור הוספה קטן גם בשורות שירים */
   document.addEventListener("mouseover", (e) => {
     const row = e.target.closest && e.target.closest(".row[data-uid]");
     if (!row || row.querySelector(".lib-add")) return;
@@ -177,9 +179,9 @@
   pane.innerHTML = `<div class="lyr-bg" aria-hidden="true"></div>
     <header class="lyr-head"><img class="lyr-cover" alt="" /><div class="lyr-meta"><p class="lyr-t"></p><p class="lyr-a"></p></div>
     <div class="lyr-sync" hidden><button data-o="-0.5" aria-label="מילים מוקדם יותר">−</button><span class="lyr-off">סנכרון</span><button data-o="0.5" aria-label="מילים מאוחר יותר">+</button></div>
-    <button class="lyr-find" aria-label="חיפוש מילים" title="מילים לא נכונות? חפש">⌕</button>
-    <button class="lyr-fs" aria-label="מסך מלא"> ( ) </button>
-    <button class="lyr-close" aria-label="סגור מילים">×</button></header>
+    <button class="lyr-find" aria-label="חיפוש מילים" title="מילים לא נכונות? חפש"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg></button>
+    <button class="lyr-fs" aria-label="מסך מלא"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5H5v14h4M15 5h4v14h-4"/></svg></button>
+    <button class="lyr-close" aria-label="סגור מילים"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m7 7 10 10M17 7 7 17"/></svg></button></header>
     <form class="lyr-search" hidden><input name="q" placeholder="שם השיר ושם הזמר" autocomplete="off" /><button type="submit">חפש</button></form>
     <div class="lyr-body"></div>`;
   document.body.appendChild(pane);
@@ -697,7 +699,7 @@
   if (libHead && !libHead.querySelector(".lib-new")) {
     const nb = document.createElement("button");
     nb.className = "lib-new"; nb.title = "פלייליסט חדש"; nb.setAttribute("aria-label", "פלייליסט חדש");
-    nb.textContent = "＋";
+    nb.textContent = "";
     nb.onclick = () => window.wavoNewPlaylist();
     libHead.appendChild(nb);
   }
@@ -712,11 +714,11 @@
       const a = document.createElement("a");
       a.className = "rail-pl" + (hash === pl.h ? " on" : "");
       a.href = pl.h; a.title = pl.n; a.setAttribute("aria-label", pl.n);
-      a.innerHTML = pl.art ? `<img alt="" src="${esc(pl.art)}">` : "♪";
+      a.innerHTML = pl.art ? `<img alt="" src="${esc(pl.art)}">` : PLACEHOLDER_NOTE;
       box.appendChild(a);
     });
     const add = document.createElement("button");
-    add.className = "rail-pl add"; add.title = "פלייליסט חדש"; add.setAttribute("aria-label", "פלייליסט חדש"); add.textContent = "＋";
+    add.className = "rail-pl add"; add.title = "פלייליסט חדש"; add.setAttribute("aria-label", "פלייליסט חדש"); add.innerHTML = SVG_PLUS;
     add.onclick = () => window.wavoNewPlaylist();
     box.appendChild(add);
   }
@@ -750,7 +752,7 @@
       ${tr.src === "catalog" ? `<button data-a="artist">עבור לאמן</button>` : ""}
       <div class="ctx-sep"></div>
       <p class="ctx-label">הוסף לפלייליסט</p>
-      <button data-a="new" class="ctx-new">＋ פלייליסט חדש</button>
+      <button data-a="new" class="ctx-new">${SVG_PLUS}<span>פלייליסט חדש</span></button>
       <div class="ctx-pls">${pls.map((p, n) => `<button data-a="pl" data-n="${n}">${esc(p.n)}<small>${p.tracks.length}</small></button>`).join("")}</div>
       ${fromPl ? `<div class="ctx-sep"></div><button data-a="rm" class="ctx-danger">הסר מהפלייליסט הזה</button>` : ""}`;
     document.body.appendChild(ctx);
@@ -811,7 +813,7 @@
     const mins = Math.round(pl.tracks.reduce((n, t) => n + (t.d || 0), 0) / 60);
     viewEl.innerHTML = `
       <section class="ahero pl-hero">
-        <button class="pl-cover" id="plCover" title="בחר תמונה">${pl.art ? `<img alt="" src="${esc(pl.art)}">` : `<div class="pl-blank">♪</div>`}<span>בחר תמונה</span></button>
+        <button class="pl-cover" id="plCover" title="בחר תמונה">${pl.art ? `<img alt="" src="${esc(pl.art)}">` : `<div class="pl-blank">${PLACEHOLDER_NOTE}</div>`}<span>בחר תמונה</span></button>
         <div><p class="kind">פלייליסט</p><h1></h1>
         <p class="desc">${songsWord(pl.tracks.length)}${mins ? ` · ${mins} דקות` : ""}</p>
         <div class="pl-acts">${pl.tracks.length ? `<button class="play-big" id="plPlay">${PLAY}</button>` : ""}
@@ -888,12 +890,14 @@
 /* ================= הגדרות ================= */
 (function () {
   const KEY = "wavo.settings";
-  const defaults = { theme: "dark", accent: "#ff5e1a", compact: false, speed: 1, lyricsSize: 16, sleep: 0, autoPlay: true, crossfade: true, lyricsBtn: true, startView: "home", favoriteArtists: [], tasteChosen: false };
+  const defaults = { theme: "dark", accent: "#ff2e63", compact: false, speed: 1, lyricsSize: 16, sleep: 0, autoPlay: true, crossfade: true, lyricsBtn: true, startView: "home", favoriteArtists: [], tasteChosen: false };
   function load() {
     try {
       const saved = JSON.parse(localStorage.getItem(KEY) || "{}");
-      // migrate the old default accent so existing profiles keep the WAVO orange
-      if (saved.accent && String(saved.accent).toLowerCase() === "#ff8a3d") saved.accent = defaults.accent;
+      /* older builds shipped other default accents; anyone who never picked a
+         colour of their own should land on the current brand one */
+      const LEGACY = ["#ff8a3d", "#ff5e1a", "#2ea9ff", "#3db4ff", "#fbff1a"];
+      if (saved.accent && LEGACY.includes(String(saved.accent).toLowerCase())) saved.accent = defaults.accent;
       return Object.assign({}, defaults, saved);
     } catch { return { ...defaults }; }
   }
@@ -905,7 +909,14 @@
     document.body.classList.toggle("theme-dark", S.theme !== "light");
   }
   function applyAccent() {
-    document.documentElement.style.setProperty("--a1", S.accent);
+    const a = S.accent;
+    const root = document.documentElement.style;
+    root.setProperty("--a1", a);
+    root.setProperty("--grad", `linear-gradient(100deg, ${a}, color-mix(in oklab, ${a} 52%, #ffb066))`);
+    root.setProperty("--grad-hot", root.getPropertyValue("--grad"));
+    root.setProperty("--accent-wash", `color-mix(in oklab, ${a} 12%, transparent)`);
+    root.setProperty("--accent-line", `color-mix(in oklab, ${a} 34%, transparent)`);
+    root.setProperty("--glow-1", `color-mix(in oklab, ${a} 46%, transparent)`);
   }
   function applyCompact() {
     document.body.classList.toggle("compact", !!S.compact);
@@ -975,7 +986,7 @@
     m.className = "modal on";
     m.innerHTML = `
       <div class="modal-card">
-        <header class="modal-head"><h2>הגדרות</h2><button class="modal-close" aria-label="סגור">×</button></header>
+        <header class="modal-head"><h2>הגדרות</h2><button class="modal-close" aria-label="סגור"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m7 7 10 10M17 7 7 17"/></svg></button></header>
         <div class="settings-body">
           <div class="set-row"><span>ערכת נושא</span>
             <div class="set-seg"><button data-theme="dark" class="${S.theme==='dark'?'on':''}">כהה</button><button data-theme="light" class="${S.theme==='light'?'on':''}">בהיר</button></div></div>
